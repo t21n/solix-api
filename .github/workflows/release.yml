@@ -4,8 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       release_type:
-        description: 'Type of release to build: patch, minor, major, or custom'
-        type: string
+        description: 'Type of release to build'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - custom
         required: false
         default: 'patch'
       custom_version:
