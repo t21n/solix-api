@@ -3,10 +3,6 @@ name: NPM release
 on:
   workflow_dispatch:
     inputs:
-      client_id:
-        description: 'GitHub Client ID whose private key is passed as the CI_PRIVATE_KEY secret'
-        type: string
-        required: true
       release_type:
         description: 'Type of release to build: patch, minor, major, or custom'
         type: string
@@ -51,7 +47,7 @@ jobs:
       - uses: actions/create-github-app-token@v3
         id: app-token
         with:
-          client-id: ${{ inputs.client_id }}
+          app-id: ${{ vars.CI_APP_ID }}
           private-key: ${{ secrets.CI_PRIVATE_KEY }}
 
       - name: Checkout
