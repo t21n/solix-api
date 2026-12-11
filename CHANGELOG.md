@@ -1,4 +1,13 @@
 
+## [1.0.1](https://github.com/t21n/solix-api/compare/v1.0.0...v1.0.1) (2026-12-11)
+
+### Features
+
+* Detect solarbanl connection state ([5a47293](https://github.com/t21n/solix-api/commit/5a47293b19893c64c65bd2209f225674d5757d51))
+
+
+
+
 ## [1.0.0](https://github.com/t21n/solix-api/compare/v0.2.13...v1.0.0) (2026-09-25)
 
 ### Bug Fixes
