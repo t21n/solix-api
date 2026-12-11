@@ -1,5 +1,12 @@
 import type { Response } from 'node-fetch';
-import { FetchLike, LoginResultResponse, ScenInfo, SolixApi } from '../../src/api';
+import {
+  FetchLike,
+  LoginResultResponse,
+  ScenInfo,
+  SolixApi,
+  getConnectionInfo,
+  getSolarbankConnectionState,
+} from '../../src/api';
 import offlineFixture from '../fixtures/scene_info_offline.json';
 import onlineNoPvFixture from '../fixtures/scene_info_online_no_pv.json';
 
@@ -116,5 +123,45 @@ describe('scenInfo() — online, no PV power (night / no sun)', () => {
 
   it('has device charging_status "7" (battery-only discharge, no solar)', () => {
     expect(result.data?.solarbank_info.solarbank_list[0].charging_status).toBe('7');
+  });
+});
+
+describe('getConnectionInfo()', () => {
+  const sb = (status: string, isDisplay = true) => ({
+    device_sn: 'SN1',
+    status,
+    is_display: isDisplay,
+  });
+
+  it('reports offline for the offline fixture', () => {
+    const info = getConnectionInfo(offlineFixture.data as unknown as ScenInfo);
+    expect(info.state).toBe('offline');
+    expect(info.devices).toEqual([{ device_sn: 'APCGQ80E21300073', state: 'offline' }]);
+  });
+
+  it('reports online for the online fixture', () => {
+    const info = getConnectionInfo(onlineNoPvFixture.data as unknown as ScenInfo);
+    expect(info.state).toBe('online');
+    expect(info.devices[0].state).toBe('online');
+  });
+
+  it('reports offline when status is "0" even if is_display_data/is_display are true', () => {
+    const scen = {
+      solarbank_info: { is_display_data: true, solarbank_list: [sb('0')] },
+    } as unknown as ScenInfo;
+    expect(getConnectionInfo(scen).state).toBe('offline');
+    expect(getSolarbankConnectionState(sb('0'))).toBe('offline');
+  });
+
+  it('is online if at least one of several devices is online', () => {
+    const scen = {
+      solarbank_info: { is_display_data: true, solarbank_list: [sb('0'), sb('1')] },
+    } as unknown as ScenInfo;
+    expect(getConnectionInfo(scen).state).toBe('online');
+  });
+
+  it('reports offline for an empty device list', () => {
+    const scen = { solarbank_info: { is_display_data: true, solarbank_list: [] } } as unknown as ScenInfo;
+    expect(getConnectionInfo(scen).state).toBe('offline');
   });
 });

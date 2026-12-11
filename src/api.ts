@@ -251,6 +251,48 @@ export interface ScenInfo {
   power_site_type: number;
 }
 
+export type SolarbankConnectionState = 'online' | 'offline';
+
+export interface SolarbankConnectionInfo {
+  /** Aggregated state of the site: `online` if at least one Solarbank is online. */
+  state: SolarbankConnectionState;
+  devices: Array<{ device_sn: string; state: SolarbankConnectionState }>;
+}
+
+/**
+ * Whether a single Solarbank is connected to the Anker cloud.
+ *
+ * `status` is the reliable signal: `"0"` while offline, `"1"` when online.
+ * Note that `is_display_data` / `is_display` can remain `true` and
+ * `updated_time` can be a real timestamp (or the epoch while online),
+ * so neither is used on its own.
+ */
+export function getSolarbankConnectionState(
+  solarbank: Pick<Solarbank, 'status' | 'is_display'>,
+): SolarbankConnectionState {
+  return solarbank.status !== '0' && solarbank.is_display !== false
+    ? 'online'
+    : 'offline';
+}
+
+/**
+ * Derives the connection state of a site (and its Solarbanks) from `scenInfo()`.
+ * Compare the result between polls to detect online <-> offline transitions.
+ */
+export function getConnectionInfo(
+  scenInfo: Pick<ScenInfo, 'solarbank_info'>,
+): SolarbankConnectionInfo {
+  const info = scenInfo.solarbank_info;
+  const devices = (info?.solarbank_list ?? []).map((sb) => ({
+    device_sn: sb.device_sn,
+    state: getSolarbankConnectionState(sb),
+  }));
+  const online =
+    info?.is_display_data !== false &&
+    devices.some((d) => d.state === 'online');
+  return { state: online ? 'online' : 'offline', devices };
+}
+
 export interface EnergyAnalysis {
   power: Array<{
     time: `${number}:${number}`;
