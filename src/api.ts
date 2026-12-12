@@ -529,11 +529,13 @@ export class SolixApi {
         deviceType?: 'solar_production' | 'solarbank';
       }) => {
         const startTimeString = `${startTime.getUTCFullYear()}-${SolixApi.pad(
-          startTime.getUTCMonth(),
+          startTime.getUTCMonth() + 1,
         )}-${SolixApi.pad(startTime.getUTCDate())}`;
         const endTimeString =
           endTime != null
-            ? `${endTime.getUTCFullYear()}-${endTime.getUTCMonth()}-${endTime.getUTCDate()}`
+            ? `${endTime.getUTCFullYear()}-${SolixApi.pad(
+                endTime.getUTCMonth() + 1,
+              )}-${SolixApi.pad(endTime.getUTCDate())}`
             : '';
         const data = {
           site_id: siteId,

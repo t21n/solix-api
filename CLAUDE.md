@@ -15,7 +15,7 @@ npm run e2e        # jest (all tests including unit and e2e)
 
 Run unit tests only (no Anker credentials needed):
 ```bash
-npm run e2e -- --testPathPattern=unit
+npm run e2e -- test/unit   # jest 30: positional path, --testPathPattern was removed
 ```
 
 ## Test structure
@@ -24,9 +24,11 @@ npm run e2e -- --testPathPattern=unit
   - `api.unit.spec.ts` — SolixApi class (login, withLogin, crypto, request shaping)
   - `logger.unit.spec.ts` — consoleLogger verbose/silent behavior
   - `scenInfo.unit.spec.ts` — scenInfo fixture-based tests (offline vs online-no-pv)
+  - `endpoints.unit.spec.ts` — request shaping (path/body/headers) of every authenticated endpoint, error paths (non-JSON, network error, API `code != 0`), login edge cases (rate limit `data: null`, fresh key pair), `energyAnalysis` date formatting, connection-state edge cases
 - `test/fixtures/` — real API response snapshots
   - `scene_info_offline.json` — device offline (`status="0"`, `is_display_data=false`, epoch `updated_time`)
   - `scene_info_online_no_pv.json` — device online, no solar (`status="1"`, `is_display_data=true`, `charging_status="7"`)
+  - `scene_info_online_pv_charging.json`, `scene_info_online_low_battery.json` — **synthetic**: the real online fixture's structure with sunny-day (257 W PV, 8 %) and drained (7 %, 100 W feed-in, no PV) values. Replace them with real captures when available; don't read `charging_status` meaning into them.
 - `test/login.e2e.spec.ts` — real Anker API login test; needs `ANKER_USERNAME`, `ANKER_PASSWORD`, `ANKER_COUNTRY` exported into the shell
 
 ## Anker API constraints
@@ -36,12 +38,17 @@ npm run e2e -- --testPathPattern=unit
 To run e2e locally, export the env vars first:
 ```bash
 export $(cat .env | xargs)
-npm run e2e -- --testPathPattern=login
+npm run e2e -- test/login
 ```
 
-## Known bug: energyAnalysis date formatting
+## energyAnalysis date formatting (fixed 2026-12-12)
 
-`energyAnalysis()` uses `getUTCMonth()` which is 0-indexed. January produces `"2024-00-15"` instead of `"2024-01-15"`. This bug exists in both solix-api and solix-exporter and the unit tests document the actual (buggy) behavior intentionally.
+`energyAnalysis()` used the 0-indexed `getUTCMonth()` unadjusted, so January produced `"2024-00-15"`, and `end_time` was not zero-padded at all. Both are now 1-based and padded; `endpoints.unit.spec.ts` / `api.unit.spec.ts` cover Jan/Mar/Dec and `end_time`. The server's reaction to the old wrong dates was never verified, so check the real endpoint (e2e) before relying on `week`/`year` ranges. Needs a release before `solix-exporter` can use it (the exporter no longer calls it).
+
+## Other behaviour pinned by tests
+
+- Authenticated calls don't check the HTTP status: a non-JSON body (HTML 5xx) rejects with a `SyntaxError`, an API-level error (`code != 0`, e.g. expired token) is returned as is, not thrown.
+- The API host is hard-coded to the EU server; `country` only sets the `Country` header and `ab` in the login body.
 
 ## Key interface notes
 

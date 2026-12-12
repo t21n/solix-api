@@ -197,11 +197,10 @@ describe('SolixApi.withLogin() — authenticated methods', () => {
   });
 
   describe('energyAnalysis — date formatting', () => {
-    it('uses getUTCMonth() (0-indexed) for month in start_time', async () => {
+    it('formats January as month 01 (not 00)', async () => {
       mockFetch.mockResolvedValueOnce(
         mockResponse(200, { ...BASE, data: {} }),
       );
-      // January is month index 0; getUTCMonth() returns 0 → padded to "00"
       const startTime = new Date('2024-01-15T00:00:00Z');
       await loggedIn.energyAnalysis({
         siteId: 'site1',
@@ -210,15 +209,13 @@ describe('SolixApi.withLogin() — authenticated methods', () => {
         startTime,
       });
       const body = JSON.parse(mockFetch.mock.calls[0][1]?.body as string) as Record<string, unknown>;
-      // getUTCMonth() of Jan = 0, padded = "00"
-      expect(body.start_time).toBe('2024-00-15');
+      expect(body.start_time).toBe('2024-01-15');
     });
 
-    it('uses getUTCMonth() for month — non-January date', async () => {
+    it('formats a non-January date', async () => {
       mockFetch.mockResolvedValueOnce(
         mockResponse(200, { ...BASE, data: {} }),
       );
-      // March is month index 2; getUTCMonth() returns 2 → padded to "02"
       const startTime = new Date('2024-03-05T00:00:00Z');
       await loggedIn.energyAnalysis({
         siteId: 'site1',
@@ -227,7 +224,7 @@ describe('SolixApi.withLogin() — authenticated methods', () => {
         startTime,
       });
       const body = JSON.parse(mockFetch.mock.calls[0][1]?.body as string) as Record<string, unknown>;
-      expect(body.start_time).toBe('2024-02-05');
+      expect(body.start_time).toBe('2024-03-05');
     });
   });
 });

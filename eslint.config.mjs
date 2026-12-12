@@ -12,7 +12,7 @@ const compat = new FlatCompat({ baseDirectory: __dirname });
 
 export default tseslint.config(
   {
-    ignores: ['bin/**', 'dist/**', 'coverage/**', 'node_modules/**', 'jest.config.js', 'eslint.config.mjs'],
+    ignores: ['bin/**', 'dist/**', 'coverage/**', 'node_modules/**', '.github/**', 'jest.config.js', 'eslint.config.mjs'],
   },
 
   // Airbnb base JS rules via legacy compatibility layer
