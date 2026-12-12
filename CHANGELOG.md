@@ -1,4 +1,13 @@
 
+## [1.0.2](https://github.com/t21n/solix-api/compare/v1.0.1...v1.0.2) (2026-12-12)
+
+### Testing
+
+* Adding more api tests ([e6d6f8c](https://github.com/t21n/solix-api/commit/e6d6f8c96197f36e53e182f6eba2b52a51f7d96c))
+
+
+
+
 ## [1.0.1](https://github.com/t21n/solix-api/compare/v1.0.0...v1.0.1) (2026-12-11)
 
 ### Features
