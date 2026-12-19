@@ -1,4 +1,31 @@
 
+## [1.0.3](https://github.com/t21n/solix-api/compare/v1.0.2...v1.0.3) (2026-12-19)
+
+### Dependency Updates
+
+* **deps:** Update dependency ts-jest to v29.4.15 ([ea88d40](https://github.com/t21n/solix-api/commit/ea88d40240481ba515cafaef087bf3a7fd7a85f9))
+
+* **deps:** Update eslint ([ca82845](https://github.com/t21n/solix-api/commit/ca8284510a8398e756690f7c8ccb40264431f587))
+
+* **deps:** Update dependency express to v5.3.0 ([2b06d42](https://github.com/t21n/solix-api/commit/2b06d42059a90072afdf9ede6cbd52e3c8d4a73f))
+
+* **deps:** Update dependency prettier to v3.10.3 ([af427d4](https://github.com/t21n/solix-api/commit/af427d4e8a7a0bed81cfd15d7c9e099a03dcc211))
+
+* **deps:** Update dependency node to v26 ([89c69a4](https://github.com/t21n/solix-api/commit/89c69a466534f47c561ebc7fdf97fe1bd8f1943a))
+
+* **deps:** Update dependency rimraf to v6.1.5 ([39483df](https://github.com/t21n/solix-api/commit/39483df182b322ac28560f28e474672187a2baae))
+
+* **deps:** Update actions/checkout action to v7 ([e9499e6](https://github.com/t21n/solix-api/commit/e9499e6247e0a256d1a2c21d0fb7339ed977f924))
+
+* **deps:** Update github/codeql-action action to v4 ([6af0742](https://github.com/t21n/solix-api/commit/6af0742162e3286dc04c8b946dbf4234d21bb599))
+
+* **deps:** Remove conventional-changelog-cli ([faa20ea](https://github.com/t21n/solix-api/commit/faa20eaf08e19a3ec1d69987604a8983a933e592))
+
+* **deps:** Update packages ([d9d047a](https://github.com/t21n/solix-api/commit/d9d047aedd77414f63d895ccd53728a680b3e340))
+
+
+
+
 ## [1.0.2](https://github.com/t21n/solix-api/compare/v1.0.1...v1.0.2) (2026-12-12)
 
 ### Testing
