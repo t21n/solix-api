@@ -391,9 +391,15 @@ export class SolixApi {
     this.ecdh.generateKeys();
   }
 
-  private md5(s: string) {
-    this.logger.log(s);
-    return createHash('md5').update(Buffer.from(s)).digest('hex');
+  /**
+   * The Anker API mandates `gtoken = md5(user_id)`. It is an opaque request
+   * identifier mandated by the server, not a security control (no password or
+   * secret is hashed, and nothing is stored), so the algorithm cannot be
+   * swapped. The input is deliberately never logged.
+   */
+  private static gtoken(userId: string): string {
+    // lgtm[js/weak-cryptographic-algorithm] codeql[js/weak-cryptographic-algorithm]
+    return createHash('md5').update(userId, 'utf8').digest('hex');
   }
 
   private static getTimezoneGMTString(): string {
@@ -408,7 +414,7 @@ export class SolixApi {
   }
 
   private static encryptAPIData(data: string, key: Buffer): string {
-    const cipher = createCipheriv('aes-256-cbc', key, key.slice(0, 16));
+    const cipher = createCipheriv('aes-256-cbc', key, key.subarray(0, 16));
     return cipher.update(data, 'utf8', 'base64') + cipher.final('base64');
   }
 
@@ -417,9 +423,9 @@ export class SolixApi {
     data?: any,
     headers?: Record<string, string>,
   ) {
-    this.logger.log(JSON.stringify(data));
-    const urlBuilder = new URL(endpoint, 'https://ankerpower-api-eu.anker.com');
-    const url = urlBuilder.href;
+    // Log the endpoint only: bodies contain the account e-mail and credentials.
+    this.logger.log(endpoint);
+    const url = new URL(endpoint, 'https://ankerpower-api-eu.anker.com').href;
 
     return this.fetchImpl(url, {
       method: 'POST',
@@ -440,7 +446,7 @@ export class SolixApi {
   public withLogin(login: LoginResultResponse) {
     const headers = {
       'X-Auth-Token': login.auth_token,
-      gtoken: this.md5(login.user_id),
+      gtoken: SolixApi.gtoken(login.user_id),
     };
     const authFetch = async <T>(
       endpoint: string,
@@ -630,12 +636,11 @@ export class SolixApi {
       transaction: `${new Date().getTime()}`,
     };
     const response = await this.fetch('/passport/login', data);
-    if (response.status === 200) {
-      return (await response.json()) as ResultResponse<LoginResultResponse>;
-    } 
+    if (response.status !== 200) {
       throw new Error(
         `Login failed (${response.status}): ${await response.text()}`,
       );
-    
+    }
+    return (await response.json()) as ResultResponse<LoginResultResponse>;
   }
 }
